@@ -122,7 +122,7 @@ async function searchPexels(prompt: string, env: PexelsSettings): Promise<Pexels
   }
 }
 
-export async function enrichSiteConfigWithPexels(rawConfig: unknown, prompt: string, env: PexelsSettings = process.env): Promise<unknown> {
+export async function enrichSiteConfigWithPexels(rawConfig: unknown, prompt: string, env: PexelsSettings = { PEXELS_API_KEY: process.env.PEXELS_API_KEY }): Promise<unknown> {
   if (!rawConfig || typeof rawConfig !== 'object' || Array.isArray(rawConfig)) return rawConfig
 
   const config = rawConfig as SiteConfigLike
