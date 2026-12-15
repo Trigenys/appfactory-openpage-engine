@@ -6,6 +6,9 @@
     "check": "npm --prefix .. ci --no-audit --no-fund && npm --prefix .. run build && npm --prefix .. test && wrangler deploy --dry-run --config wrangler.production.jsonc --outdir .dry-run"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "5.20261026.1",
+    "typescript": "^5.8.0",
     "wrangler": "4.152.0"
-  }
+  },
+  "version": "0.1.0"
 }
