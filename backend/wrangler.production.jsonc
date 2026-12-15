@@ -15,5 +15,6 @@
   },
   "observability": {
     "enabled": true
-  }
+  },
+  "tsconfig": "../tsconfig.api.json"
 }
