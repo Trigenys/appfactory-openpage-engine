@@ -1,0 +1,6 @@
+{
+  "repository": "Trigenys/appfactory-openpage-engine",
+  "runtime": "typescript-wrangler",
+  "rootDirectory": "/backend",
+  "workerName": "appfactory-openpage-engine-api"
+}
