@@ -2,6 +2,11 @@ name: AppFactory Infrastructure
 
 on:
   workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - '.appfactory/worker.json'
+      - '.github/workflows/appfactory-infrastructure.yml'
 
 permissions:
   contents: read
@@ -30,6 +35,6 @@ jobs:
           echo "::add-mask::$token"
           receipt="$(mktemp)"
           trap 'rm -f "$receipt"' EXIT
-          http="$(curl --silent --show-error --output "$receipt" --write-out "%{http_code}" --request POST --header "Authorization: Bearer $token" --header "Content-Type: application/json" --data-binary @.appfactory/worker.json https://appfactory-api.lawrynnjennifer.workers.dev/infrastructure/worker)"
-          jq '{status,error,phase,worker:{name:.worker.name,url:.worker.url},build:{status:.build.status}}' "$receipt"
+          http="$(curl --silent --show-error --output "$receipt" --write-out "%{http_code}" --request POST --header "Authorization: Bearer $token" https://appfactory-api.lawrynnjennifer.workers.dev/infrastructure/openpage-cloudflare)"
+          jq '{status,error,worker,buildOutcome,engineTokenConfigured,geminiConfigured,cutover}' "$receipt"
           [[ "$http" == "200" ]] && jq -e '.status == "PROVISIONED"' "$receipt" >/dev/null
