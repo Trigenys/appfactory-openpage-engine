@@ -67,8 +67,10 @@ export class AppFactoryGeminiError extends Error {
   }
 }
 
-function modelCandidates(): string[] {
-  const configured = process.env.GEMINI_MODEL?.trim()
+export interface GeminiSettings { GEMINI_MODEL?: string; GEMINI_API_KEY?: string }
+
+function modelCandidates(env: GeminiSettings): string[] {
+  const configured = env.GEMINI_MODEL?.trim()
   return [...new Set([configured, ...DEFAULT_MODELS].filter((value): value is string => Boolean(value)))]
 }
 
@@ -259,12 +261,12 @@ function buildDeterministicFallback(prompt: string): unknown {
   }
 }
 
-async function requestGeminiJson(prompt: string, instruction: string, temperature: number): Promise<unknown> {
-  const apiKey = process.env.GEMINI_API_KEY?.trim()
+async function requestGeminiJson(prompt: string, instruction: string, temperature: number, env: GeminiSettings): Promise<unknown> {
+  const apiKey = env.GEMINI_API_KEY?.trim()
   const attempts: GeminiAttempt[] = []
 
   if (apiKey) {
-    for (const model of modelCandidates()) {
+    for (const model of modelCandidates(env)) {
       const controller = new AbortController()
       const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
 
@@ -323,9 +325,9 @@ async function requestGeminiJson(prompt: string, instruction: string, temperatur
   throw new AppFactoryGeminiError(attempts)
 }
 
-export async function generateAppFactorySiteConfig(prompt: string): Promise<unknown> {
+export async function generateAppFactorySiteConfig(prompt: string, env: GeminiSettings = { GEMINI_MODEL: process.env.GEMINI_MODEL, GEMINI_API_KEY: process.env.GEMINI_API_KEY }): Promise<unknown> {
   try {
-    return await requestGeminiJson(prompt, systemPrompt, 0.65)
+    return await requestGeminiJson(prompt, systemPrompt, 0.65, env)
   } catch (error) {
     if (!(error instanceof AppFactoryGeminiError)) throw error
     console.warn('[appfactory-generation] all Gemini attempts failed; using deterministic OpenPage SiteConfig fallback')
@@ -340,7 +342,7 @@ Only propose edits to known targets and permitted fields. Do not invent prices, 
 Use specific outcomes, clear hierarchy, concise buyer-oriented copy and restrained motion. If evidence is insufficient, omit the edit. Do not add code, URLs, markup, commands or explanation.
 Return {"edits":[]} if no supported improvement is justified.`
 
-export async function proposeAppFactoryLandingEdits(payload: unknown): Promise<unknown> {
+export async function proposeAppFactoryLandingEdits(payload: unknown, env: GeminiSettings = { GEMINI_MODEL: process.env.GEMINI_MODEL, GEMINI_API_KEY: process.env.GEMINI_API_KEY }): Promise<unknown> {
   // Unlike creation, enhancement never silently falls back to invented copy.
-  return requestGeminiJson(JSON.stringify(payload), editInstruction, 0.25)
+  return requestGeminiJson(JSON.stringify(payload), editInstruction, 0.25, env)
 }

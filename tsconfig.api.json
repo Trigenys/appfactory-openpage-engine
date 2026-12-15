@@ -1,10 +1,16 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "types": ["node"],
+    "types": [
+      "node"
+    ],
     "skipLibCheck": true,
     "strict": true,
     "noEmit": true,
@@ -12,8 +18,16 @@
     "moduleDetection": "force",
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": [
+        "./src/*"
+      ]
     }
   },
-  "include": ["api/**/*.ts", "src/blocks/types.ts", "src/lib/theme-presets.ts", "src/lib/export-html.ts"]
+  "include": [
+    "api/**/*.ts",
+    "src/blocks/types.ts",
+    "src/lib/theme-presets.ts",
+    "src/lib/export-html.ts",
+    "backend/worker.ts"
+  ]
 }

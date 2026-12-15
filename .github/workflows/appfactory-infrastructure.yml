@@ -1,0 +1,40 @@
+name: AppFactory Infrastructure
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - '.appfactory/worker.json'
+      - '.github/workflows/appfactory-infrastructure.yml'
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: appfactory-openpage-infrastructure
+  cancel-in-progress: false
+
+jobs:
+  worker:
+    if: github.repository == 'Trigenys/appfactory-openpage-engine' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout reviewed source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Provision Worker through AppFactory
+        shell: bash
+        run: |
+          set -euo pipefail
+          jq -e '.repository == "Trigenys/appfactory-openpage-engine" and .runtime == "typescript-wrangler" and .rootDirectory == "/backend" and .workerName == "appfactory-openpage-engine-api"' .appfactory/worker.json >/dev/null
+          response="$(curl --silent --show-error --fail --header "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=appfactory-api")"
+          token="$(jq -er '.value' <<<"$response")"
+          echo "::add-mask::$token"
+          receipt="$(mktemp)"
+          trap 'rm -f "$receipt"' EXIT
+          http="$(curl --silent --show-error --output "$receipt" --write-out "%{http_code}" --request POST --header "Authorization: Bearer $token" https://appfactory-api.lawrynnjennifer.workers.dev/infrastructure/openpage-cloudflare)"
+          jq '{status,error,worker,buildOutcome,engineTokenConfigured,geminiConfigured,cutover}' "$receipt"
+          [[ "$http" == "200" ]] && jq -e '.status == "PROVISIONED"' "$receipt" >/dev/null

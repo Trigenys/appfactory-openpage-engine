@@ -85,8 +85,10 @@ function photoUrl(photo: PexelsPhoto): string {
   return photo.src?.landscape || photo.src?.large || photo.src?.medium || ''
 }
 
-async function searchPexels(prompt: string): Promise<PexelsPhoto[]> {
-  const apiKey = process.env.PEXELS_API_KEY?.trim()
+interface PexelsSettings { PEXELS_API_KEY?: string }
+
+async function searchPexels(prompt: string, env: PexelsSettings): Promise<PexelsPhoto[]> {
+  const apiKey = env.PEXELS_API_KEY?.trim()
   if (!apiKey) return []
 
   const params = new URLSearchParams({
@@ -120,7 +122,7 @@ async function searchPexels(prompt: string): Promise<PexelsPhoto[]> {
   }
 }
 
-export async function enrichSiteConfigWithPexels(rawConfig: unknown, prompt: string): Promise<unknown> {
+export async function enrichSiteConfigWithPexels(rawConfig: unknown, prompt: string, env: PexelsSettings = { PEXELS_API_KEY: process.env.PEXELS_API_KEY }): Promise<unknown> {
   if (!rawConfig || typeof rawConfig !== 'object' || Array.isArray(rawConfig)) return rawConfig
 
   const config = rawConfig as SiteConfigLike
@@ -131,7 +133,7 @@ export async function enrichSiteConfigWithPexels(rawConfig: unknown, prompt: str
     return rawConfig
   }
 
-  const photos = await searchPexels(prompt)
+  const photos = await searchPexels(prompt, env)
   if (photos.length === 0) return rawConfig
 
   const blocks: SiteBlock[] = config.blocks.map((block): SiteBlock => ({
