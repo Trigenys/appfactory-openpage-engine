@@ -325,7 +325,7 @@ async function requestGeminiJson(prompt: string, instruction: string, temperatur
   throw new AppFactoryGeminiError(attempts)
 }
 
-export async function generateAppFactorySiteConfig(prompt: string, env: GeminiSettings = process.env): Promise<unknown> {
+export async function generateAppFactorySiteConfig(prompt: string, env: GeminiSettings = { GEMINI_MODEL: process.env.GEMINI_MODEL, GEMINI_API_KEY: process.env.GEMINI_API_KEY }): Promise<unknown> {
   try {
     return await requestGeminiJson(prompt, systemPrompt, 0.65, env)
   } catch (error) {
@@ -342,7 +342,7 @@ Only propose edits to known targets and permitted fields. Do not invent prices, 
 Use specific outcomes, clear hierarchy, concise buyer-oriented copy and restrained motion. If evidence is insufficient, omit the edit. Do not add code, URLs, markup, commands or explanation.
 Return {"edits":[]} if no supported improvement is justified.`
 
-export async function proposeAppFactoryLandingEdits(payload: unknown, env: GeminiSettings = process.env): Promise<unknown> {
+export async function proposeAppFactoryLandingEdits(payload: unknown, env: GeminiSettings = { GEMINI_MODEL: process.env.GEMINI_MODEL, GEMINI_API_KEY: process.env.GEMINI_API_KEY }): Promise<unknown> {
   // Unlike creation, enhancement never silently falls back to invented copy.
   return requestGeminiJson(JSON.stringify(payload), editInstruction, 0.25, env)
 }
