@@ -18,7 +18,7 @@ jobs:
       - run: npm run build
       - run: npm test
       - name: Install reviewed Worker build tooling
-        run: npm --prefix backend install --ignore-scripts --no-audit --no-fund
+        run: npm --prefix backend ci --ignore-scripts --no-audit --no-fund
       - name: Validate Cloudflare bundle (no deployment)
         working-directory: backend
         run: ./node_modules/.bin/wrangler deploy --dry-run --config wrangler.production.jsonc --outdir .dry-run
