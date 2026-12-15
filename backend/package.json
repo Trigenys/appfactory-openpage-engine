@@ -1,0 +1,11 @@
+{
+  "name": "openpage-cloudflare-runtime",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "npm --prefix .. ci --no-audit --no-fund && npm --prefix .. run build && npm --prefix .. test && wrangler deploy --dry-run --config wrangler.production.jsonc --outdir .dry-run"
+  },
+  "devDependencies": {
+    "wrangler": "4.152.0"
+  }
+}
