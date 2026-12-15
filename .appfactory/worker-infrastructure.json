@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "provider": "cloudflare-workers-builds",
+  "repository": "Trigenys/appfactory-openpage-engine",
+  "workerName": "appfactory-openpage-engine-api",
+  "runtime": "typescript-wrangler",
+  "rootDirectory": "/backend",
+  "buildCommand": "npm install --ignore-scripts --no-audit --no-fund && npm run check",
+  "deployCommand": "./node_modules/.bin/wrangler deploy --config wrangler.production.jsonc --keep-vars"
+}
